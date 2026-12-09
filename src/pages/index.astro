@@ -1,0 +1,157 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getPosts, formatDate } from '../lib/content.js';
+import { withBase } from '../lib/paths.js';
+import { renderMarkdown } from '../../lib/markdown.mjs';
+const posts = await getPosts();
+const barHeight = (n, values) => (n / Math.max(...values, 1)) * 165;
+const reports = posts.sort((a, b) => b.metadata.year - a.metadata.year),
+  months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+---
+
+<Layout>
+  <section class="report-masthead container">
+    <div class="report-wordmark">
+      THE COMMON WORKSHOP
+      <br />
+      <span>AN ILLUSTRATIVE IMPACT REPORT</span>
+    </div>
+    <label for="report-period">
+      Reporting year
+      <select id="report-period">
+        {reports.map((p) => (
+          <option value={p.slug}>{p.metadata.year}</option>
+        ))}
+      </select>
+    </label>
+  </section>
+  <section class="report-intro container">
+    <span class="eyebrow">SMALL WORK. SHARED PROGRESS.</span>
+    <h1>
+      A useful year,
+      <br />
+      <em>made together.</em>
+    </h1>
+    <p>
+      A fictional community workshop, measured in things repaired and knowledge
+      shared.
+    </p>
+  </section>
+  <section class="container reports" id="collection">
+    {reports.map((p) => (
+      <article class="annual-report" data-report={p.slug}>
+        <div class="report-year">
+          <h2>{p.metadata.year}</h2>
+          <span>
+            Original demonstration data · Not a real organization’s results
+          </span>
+        </div>
+        <div class="report-metrics">
+          {p.metadata.metrics.map((m) => (
+            <section>
+              <span>{m.label}</span>
+              <strong>{m.value}</strong>
+              <small>
+                {m.unit} in {p.metadata.year}
+              </small>
+            </section>
+          ))}
+        </div>
+        <section class="report-chart">
+          <div>
+            <span class="eyebrow">THE WORK, MONTH BY MONTH</span>
+            <h3>Objects kept in use.</h3>
+            <p>
+              Every bar represents the number of illustrative repaired objects
+              in one month.
+            </p>
+          </div>
+          <div>
+            <svg
+              viewBox="0 0 660 240"
+              role="img"
+              aria-label={
+                'Monthly objects repaired in ' +
+                p.metadata.year +
+                '. Exact values are available in the data table.'
+              }
+            >
+              <line x1="20" x2="645" y1="205" y2="205" stroke="var(--line)" />
+              {p.metadata.series.map((n, i) => (
+                <g>
+                  <rect
+                    x={25 + i * 52}
+                    y={205 - barHeight(n, p.metadata.series)}
+                    width="30"
+                    height={barHeight(n, p.metadata.series)}
+                    rx="1"
+                    fill="var(--accent)"
+                  />
+                  <text
+                    x={40 + i * 52}
+                    y={195 - barHeight(n, p.metadata.series)}
+                    text-anchor="middle"
+                    fill="var(--ink)"
+                    font-size="11"
+                  >
+                    {n}
+                  </text>
+                  <text
+                    x={40 + i * 52}
+                    y="228"
+                    text-anchor="middle"
+                    fill="var(--muted)"
+                    font-size="11"
+                  >
+                    {months[i]}
+                  </text>
+                </g>
+              ))}
+            </svg>
+            <details class="chart-data">
+              <summary>Read the chart data</summary>
+              <table>
+                <caption>Objects repaired by month, {p.metadata.year}</caption>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Objects</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.metadata.series.map((n, i) => (
+                    <tr>
+                      <th>{months[i]}</th>
+                      <td>{n}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </section>
+        <section class="report-commentary">
+          <div>
+            <span class="eyebrow">BEHIND THE NUMBERS</span>
+            <h3>{p.title}</h3>
+            <a href={withBase('/entry/' + p.slug + '/')}>Report permalink</a>
+          </div>
+          <div class="prose" set:html={renderMarkdown(p.content)} />
+        </section>
+      </article>
+    ))}
+  </section>
+</Layout>
