@@ -27,7 +27,8 @@ const reports = posts.sort((a, b) => b.metadata.year - a.metadata.year),
     <div class="report-wordmark">
       THE COMMON WORKSHOP
       <br />
-      <span>AN ILLUSTRATIVE IMPACT REPORT</span>
+      <h1>Annual impact dashboard</h1>
+      <span>Illustrative data</span>
     </div>
     <label for="report-period">
       Reporting year
@@ -38,21 +39,23 @@ const reports = posts.sort((a, b) => b.metadata.year - a.metadata.year),
       </select>
     </label>
   </section>
-  <section class="report-intro container">
-    <span class="eyebrow">SMALL WORK. SHARED PROGRESS.</span>
-    <h1>
-      A useful year,
-      <br />
-      <em>made together.</em>
-    </h1>
-    <p>
-      A fictional community workshop, measured in things repaired and knowledge
-      shared.
-    </p>
-  </section>
+
+  <div class="task-tools container">
+    <button id="export-report">Download CSV</button>
+    <label>
+      <input id="cumulative-report" type="checkbox" /> Cumulative chart
+    </label>
+    <span id="report-comparison" role="status"></span>
+  </div>
   <section class="container reports" id="collection">
     {reports.map((p) => (
-      <article class="annual-report" data-report={p.slug}>
+      <article
+        class="annual-report"
+        data-report={p.slug}
+        data-year={p.metadata.year}
+        data-series={JSON.stringify(p.metadata.series)}
+        data-metrics={JSON.stringify(p.metadata.metrics)}
+      >
         <div class="report-year">
           <h2>{p.metadata.year}</h2>
           <span>
@@ -154,4 +157,9 @@ const reports = posts.sort((a, b) => b.metadata.year - a.metadata.year),
       </article>
     ))}
   </section>
+  <script
+    is:inline
+    type="module"
+    src={withBase('/workspace.js?v=task2')}
+  ></script>
 </Layout>

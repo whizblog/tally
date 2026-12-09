@@ -93,3 +93,13 @@ The fictional fixture content demonstrates the rendering model; it is not a real
 ### Structured fields
 
 Content kinds: report. Required fields by kind: year/metrics/series. See the original JSON fixtures and lib/model.mjs for the checked contract. Invalid data fails the build instead of silently changing the reader experience.
+
+## Reader workspace
+
+A report dashboard with period comparisons, monthly/cumulative charts, exact data tables, and CSV export.
+
+- Year-over-year comparison
+- Monthly / cumulative chart
+- CSV export
+
+Whiz supplies the published Markdown and structured metadata. Reader preferences, notes, and progress are local to this device; exports download files without uploading them. No new API credentials or backend writes are introduced by these controls.
